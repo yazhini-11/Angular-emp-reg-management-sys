@@ -1,0 +1,54 @@
+<h1 class="title">{{ editId ? 'Edit employee' : 'Employee registration' }}</h1>
+<form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @for (section of sections; track section.title) {
+    <h2>{{ section.title }}</h2>
+    @for (f of section.fields; track f[0]) {
+      @if (f[2] === 'select') {
+        <label>{{ f[1] }}
+          <select [formControlName]="f[0]">
+            <option value="">Select</option>
+            @for (o of options[f[0]]; track o) { <option [value]="o">{{ o }}</option> }
+          </select>
+        </label>
+      } @else {
+        <label>{{ f[1] }} <input [type]="f[2]" [formControlName]="f[0]" /></label>
+      }
+      @if (message(f[0])) { <small>{{ message(f[0]) }}</small> }
+    }
+  }
+
+  <h2>Education</h2>
+  <div formArrayName="education">
+    @for (g of education.controls; track g; let i = $index) {
+      <fieldset [formGroupName]="i">
+        <label>Degree <input formControlName="degree" /></label>
+        @if (message('education.' + i + '.degree'); as m) { <small>{{ m }}</small> }
+        <label>Institution <input formControlName="institution" /></label>
+        @if (message('education.' + i + '.institution'); as m) { <small>{{ m }}</small> }
+        <label>Passing year (1980 to {{ year }}) <input type="number" formControlName="passingYear" /></label>
+        @if (message('education.' + i + '.passingYear'); as m) { <small>{{ m }}</small> }
+        <label>Percentage <input type="number" formControlName="percentage" /></label>
+        @if (message('education.' + i + '.percentage'); as m) { <small>{{ m }}</small> }
+        <button type="button" (click)="education.removeAt(i)">Remove</button>
+      </fieldset>
+    }
+  </div>
+  <button type="button" (click)="education.push(newEducation())">Add qualification</button>
+
+  @if (!editId) {
+    <h2>Account</h2>
+    <div formGroupName="account">
+      <label>Password <input type="password" formControlName="password" /></label>
+      @if (message('account.password')) { <small>{{ message('account.password') }}</small> }
+      <label>Confirm password <input type="password" formControlName="confirmPassword" /></label>
+      @if (message('account.confirmPassword'); as m) { <small>{{ m }}</small> }
+      @if (form.controls.account.touched && form.controls.account.hasError('mismatch')) {
+        <small>Passwords do not match.</small>
+      }
+    </div>
+  }
+
+  <p><button type="submit">{{ editId ? 'Save changes' : 'Register' }}</button>
+    <button type="button" (click)="reset()">Reset</button></p>
+  @if (error()) { <small role="alert">{{ error() }}</small> }
+</form>

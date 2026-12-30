@@ -1,0 +1,55 @@
+@if (auth.isAdmin()) {
+  <div class="hero"><h1>Team overview</h1><p>{{ list().length }} people across {{ departments().length }} departments</p></div>
+  <div class="card"><h3>Leave requests</h3>
+    @for (e of requests(); track e.employeeId) {
+      <p>{{ e.name }} <button class="main" (click)="answer(e, true)">Approve</button> <button (click)="answer(e, false)">Reject</button></p>
+    } @empty { <p>No pending requests.</p> }
+  </div>
+  <div class="two big">
+    <div class="card stat" style="--c:#1d4ed8"><small>Employees</small><b>{{ list().length }}</b><em>Across all departments</em></div>
+    <div class="card stat" style="--c:#0369a1"><small>Total salary</small><b>₹{{ total() }}</b><em>Per month, all employees</em></div>
+  </div>
+  <div class="grid">
+    @for (s of statuses; track s[0]) {
+      <div class="card stat" [style.--c]="s[1]"><small>{{ s[0] }}</small><b>{{ count(s[0]) }}</b><em>{{ percent(count(s[0])) }}% of team</em></div>
+    }
+  </div>
+  <p>Click a slice or bar to filter the employee table.</p>
+  <div class="two charts">
+    @for (p of pies(); track p.key) {
+      <div class="card"><h3>{{ p.title }}</h3>
+        <svg class="pie" viewBox="0 0 64 64">
+          @for (s of p.slices; track s.name) {
+            <circle cx="32" cy="32" [attr.r]="p.donut ? 24 : 16" fill="none" [attr.stroke]="s.color" [attr.stroke-width]="p.donut ? 14 : 32" pathLength="100" [attr.stroke-dasharray]="s.part + ' ' + (100 - s.part)" [attr.stroke-dashoffset]="s.offset" />
+          }
+        </svg>
+        @for (s of p.slices; track s.name) {
+          <button class="leg" [style.border-left-color]="s.color" (click)="open(p.key === 'gender' ? { gender: s.name } : { department: s.name })">{{ s.name }}: {{ s.count }} ({{ percent(s.count) }}%)</button>
+        }
+      </div>
+    }
+    <div class="card"><h3>Status by department</h3>
+      @for (d of departments(); track d) {
+        <h4>{{ d }}</h4>
+        @for (s of statuses; track s[0]) {
+          <button class="sbar" (click)="open({ department: d, status: s[0] })"><span>{{ s[0] }}</span><span class="meter"><i [style.width.%]="count(s[0], d) * 20" [style.background]="s[2]"></i></span><b>{{ count(s[0], d) }}</b></button>
+        }
+      }
+    </div>
+  </div>
+  <div class="card wrap"><h3>Latest employees</h3><table><tbody>
+    @for (e of latest(); track e.employeeId) {
+      <tr><td><i class="av">{{ e.name[0] }}</i> <a [routerLink]="['/employee', e.employeeId]">{{ e.name }}</a></td><td>{{ e.department }}</td><td>{{ e.status }}</td></tr>
+    }
+  </tbody></table></div>
+} @else if (list()[0]; as me) {
+  <div class="hero"><h1>Hi, {{ me.name }}</h1><p>{{ me.designation }} · {{ me.department }}</p></div>
+  <div class="two big">
+    <div class="card"><h3>My profile</h3><p>Email: {{ me.email }}</p><p>Status: {{ me.status }}</p><p>My salary: ₹{{ me.salary }} per month</p></div>
+    <div class="card"><h3>My leave</h3>
+      @if (service.leaves().includes(me.employeeId)) { <p>Your request is waiting for Admin approval.</p> }
+      @else if (me.status === 'On Leave') { <p>You are on leave.</p> }
+      @else { <button class="main" (click)="service.leaves.set([me.employeeId])">Request leave</button> }
+    </div>
+  </div>
+}

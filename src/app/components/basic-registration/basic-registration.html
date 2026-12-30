@@ -1,0 +1,89 @@
+<div class="card">
+  <h1>User registration</h1>
+
+  <form #f="ngForm" (ngSubmit)="onSubmit(f)" novalidate>
+    <label for="fullName">Full name</label>
+    <input id="fullName" name="fullName" [(ngModel)]="model.fullName" #fullName="ngModel"
+           required minlength="3" maxlength="50" />
+    @if (fullName.invalid && (fullName.touched || f.submitted)) {
+      <small>
+        @if (fullName.errors?.['required']) { Full name is required. }
+        @if (fullName.errors?.['minlength']) { Enter at least 3 characters. }
+      </small>
+    }
+
+    <label for="email">Email address</label>
+    <input id="email" type="email" name="email" [(ngModel)]="model.email" #email="ngModel"
+           required email pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" />
+    @if (email.invalid && (email.touched || f.submitted)) {
+      <small>
+        @if (email.errors?.['required']) { Email is required. }
+        @else { Enter a valid email, such as name&#64;example.com. }
+      </small>
+    }
+
+    <label for="phone">Phone number</label>
+    <input id="phone" type="tel" name="phone" [(ngModel)]="model.phone" #phone="ngModel"
+           required pattern="[6-9][0-9]{9}" maxlength="10" />
+    @if (phone.invalid && (phone.touched || f.submitted)) {
+      <small>
+        @if (phone.errors?.['required']) { Phone number is required. }
+        @else { Enter 10 digits starting with 6, 7, 8 or 9. }
+      </small>
+    }
+
+    <label for="gender">Gender</label>
+    <select id="gender" name="gender" [(ngModel)]="model.gender" #gender="ngModel" required>
+      <option value="" disabled>Select gender</option>
+      <option>Female</option>
+      <option>Male</option>
+      <option>Other</option>
+    </select>
+    @if (gender.invalid && (gender.touched || f.submitted)) {
+      <small>Select a gender.</small>
+    }
+
+    <label for="dob">Date of birth</label>
+    <input id="dob" type="date" name="dob" [(ngModel)]="model.dob" #dob="ngModel"
+           required [max]="today" />
+    @if (dob.invalid && (dob.touched || f.submitted)) {
+      <small>Date of birth is required.</small>
+    } @else if (model.dob > today) {
+      <small>Date of birth cannot be in the future.</small>
+    }
+
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" [(ngModel)]="model.password"
+           #password="ngModel" required minlength="8" maxlength="16" />
+    @if (password.invalid && (password.touched || f.submitted)) {
+      <small>
+        @if (password.errors?.['required']) { Password is required. }
+        @if (password.errors?.['minlength']) { Use at least 8 characters. }
+      </small>
+    }
+
+    <label for="confirmPassword">Confirm password</label>
+    <input id="confirmPassword" type="password" name="confirmPassword"
+           [(ngModel)]="model.confirmPassword" #confirm="ngModel" required />
+    @if (confirm.touched || f.submitted) {
+      @if (confirm.errors?.['required']) {
+        <small>Confirm your password.</small>
+      } @else if (model.password !== model.confirmPassword) {
+        <small>Passwords do not match.</small>
+      }
+    }
+
+    <button type="submit">Register</button>
+  </form>
+
+  @if (submitted(); as user) {
+    <section>
+      <h2>Registration successful</h2>
+      <p>Name: {{ user.fullName }}</p>
+      <p>Email: {{ user.email }}</p>
+      <p>Phone: {{ user.phone }}</p>
+      <p>Gender: {{ user.gender }}</p>
+      <p>Date of birth: {{ user.dob | date: 'dd-MM-yyyy' }}</p>
+    </section>
+  }
+</div>
